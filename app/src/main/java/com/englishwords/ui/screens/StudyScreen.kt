@@ -73,26 +73,7 @@ fun StudyScreen(
     var soundEnabled by remember { mutableStateOf(PreferencesManager.getSoundEnabled(context)) }
     var autoPronounce by remember { mutableStateOf(PreferencesManager.getAutoPronounce(context)) }
 
-    // 初始化 TTS
-    LaunchedEffect(Unit) {
-        if (soundEnabled) {
-            val rate = if (soundEnabled) PreferencesManager.getSpeechRate(context) else 0.9f
-            // 初始化TTS，使用系统TTS（讯飞语记设置为默认后会自动使用）
-            TtsHelper.init(context, rate, useOnlineTTS = false) { available ->
-                if (!available) {
-                    // 系统没有TTS，跳转下载讯飞语记
-                    TtsHelper.openTTSDownloadPage(context)
-                }
-            }
-        }
-    }
 
-    // 页面退出时释放 TTS
-    DisposableEffect(Unit) {
-        onDispose {
-            TtsHelper.shutdown()
-        }
-    }
 
     LaunchedEffect(Unit) {
         viewModel.startStudy(dailyTarget)

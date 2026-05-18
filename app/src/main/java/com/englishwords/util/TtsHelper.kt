@@ -130,21 +130,28 @@ object TtsHelper {
     }
 
     /**
-     * 朗读单词 - 优先在线TTS，失败则用系统TTS
+     * 朗读单词 - 自动初始化后再发音
      */
     fun speakWord(word: String, phonetic: String = "", ctx: Context? = null) {
         val appContext = ctx ?: context
 
+        // 如果未初始化，先初始化
+        if (!isInitialized && appContext != null) {
+            init(appContext, 0.9f, useOnlineTTS = false) { initSuccess ->
+                if (initSuccess) {
+                    speakWithSystemTTS(word, phonetic)
+                }
+            }
+            return
+        }
+
         if (useOnline && appContext != null) {
-            // 优先使用在线TTS
             tryOnlineTTS(word) {
-                // 在线失败，回退系统TTS
                 if (isInitialized) {
                     speakWithSystemTTS(word, phonetic)
                 }
             }
         } else if (isInitialized) {
-            // 使用系统TTS
             speakWithSystemTTS(word, phonetic)
         }
     }
